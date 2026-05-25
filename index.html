@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设备库存管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .nav-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            color: #667eea;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-small {
+            padding: 6px 15px;
+            font-size: 14px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .card-body {
+            color: #666;
+        }
+
+        .card-body p {
+            margin-bottom: 8px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-borrowed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 14px;
+            padding-left: 40px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            color: #333;
+        }
+
+        .close {
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 36px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                flex-wrap: wrap;
+            }
+
+            .nav-btn {
+                flex: 1;
+                min-width: 100px;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 设备库存管理系统</h1>
+            <p>轻松管理设备借用与归还</p>
+            <button class="btn btn-small" onclick="showQrCode()" style="margin-top: 10px; background: white; color: #667eea;">显示访问二维码</button>
+        </div>
+
+        <div class="nav">
+            <button class="nav-btn active" data-section="dashboard">仪表盘</button>
+            <button class="nav-btn" data-section="devices">设备管理</button>
+            <button class="nav-btn" data-section="records">借用记录</button>
+        </div>
+
+        <div class="content">
+            <!-- 仪表盘 -->
+            <div id="dashboard" class="section active">
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3 id="totalDevices">0</h3>
+                        <p>设备总数</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="availableDevices">0</h3>
+                        <p>可借设备</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="borrowedDevices">0</h3>
+                        <p>已借设备</p>
+                    </div>
+                </div>
+
+                <h2>📋 最近借用记录</h2>
+                <div id="recentRecords"></div>
+            </div>
+
+            <!-- 设备管理 -->
+            <div id="devices" class="section">
+                <div class="search-box">
+                    <input type="text" id="deviceSearch" placeholder="搜索设备...">
+                </div>
+
+                <button class="btn btn-primary" onclick="openDeviceModal()">+ 添加设备</button>
+
+                <div id="deviceList" style="margin-top: 20px;"></div>
+            </div>
+
+            <!-- 借用记录 -->
+            <div id="records" class="section">
+                <div class="search-box">
+                    <input type="text" id="recordSearch" placeholder="搜索记录...">
+                </div>
+
+                <div id="recordList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设备弹窗 -->
+    <div id="deviceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>添加设备</h2>
+                <span class="close" onclick="closeDeviceModal()">&times;</span>
+            </div>
+            <div class="form-group">
+                <label>设备名称</label>
+                <input type="text" id="deviceName" placeholder="例如：iPhone 14">
+            </div>
+            <div class="form-group">
+                <label>设备编号</label>
+                <input type="text" id="deviceCode" placeholder="例如：DEV001">
+            </div>
+            <div class="form-group">
+                <label>设备描述</label>
+                <textarea id="deviceDescription" rows="3" placeholder="设备详细描述..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>设备图片（可选）</label>
+                <input type="text" id="deviceImage" placeholder="输入图片URL地址，如 https://example.com/image.jpg">
+                <small style="color:#999;margin-top:4px;display:block;">留空表示不添加图片</small>
+            </div>
+            <button class="btn btn-primary" onclick="saveDevice()">保存</button>
+        </div>
+    </div>
+
+    <!-- 借用弹窗 -->
+    <div id="borrowModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>借用设备</h2>
+                <span class="close" onclick="closeBorrowModal()">&times;</span>
+            </div>
+            <div class="form-group">
+                <label>设备</label>
+                <input type="text" id="borrowDeviceName" readonly>
+                <input type="hidden" id="borrowDeviceId">
+            </div>
+            <div class="form-group">
+                <label>借用人</label>
+                <input type="text" id="borrowUserName" placeholder="请输入借用人姓名">
+            </div>
+            <div class="form-group">
+                <label>备注</label>
+                <textarea id="borrowNotes" rows="3" placeholder="借用原因或备注..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="confirmBorrow()">确认借用</button>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        let devices = JSON.parse(localStorage.getItem('devices')) || [];
+        let records = JSON.parse(localStorage.getItem('records')) || [];
+
+        // 保存数据到 localStorage
+        function saveData() {
+            localStorage.setItem('devices', JSON.stringify(devices));
+            localStorage.setItem('records', JSON.stringify(records));
+        }
+
+        // 生成唯一ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // 导航切换
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+
+                this.classList.add('active');
+                document.getElementById(this.dataset.section).classList.add('active');
+
+                updateDashboard();
+            });
+        });
+
+        // 更新仪表盘
+        function updateDashboard() {
+            const totalDevices = devices.length;
+            const availableDevices = devices.filter(d => d.status === 'available').length;
+            const borrowedDevices = devices.filter(d => d.status === 'borrowed').length;
+
+            document.getElementById('totalDevices').textContent = totalDevices;
+            document.getElementById('availableDevices').textContent = availableDevices;
+            document.getElementById('borrowedDevices').textContent = borrowedDevices;
+
+            // 显示最近5条记录
+            const recentRecordsContainer = document.getElementById('recentRecords');
+            const recentRecords = records.slice(-5).reverse();
+
+            if (recentRecords.length === 0) {
+                recentRecordsContainer.innerHTML = '<div class="empty-state"><i>📝</i><p>暂无借用记录</p></div>';
+            } else {
+                recentRecordsContainer.innerHTML = recentRecords.map(record => {
+                    const device = devices.find(d => d.id === record.deviceId);
+                    const deviceName = device ? device.name : '未知设备';
+                    const borrowerName = record.borrowerName || '未知';
+                    const statusText = record.returnDate ? '已归还' : '借用中';
+                    const statusClass = record.returnDate ? 'status-available' : 'status-borrowed';
+
+                    return `
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <strong>${deviceName}</strong>
+                                    <span class="status ${statusClass}">${statusText}</span>
+                                </div>
+                                <div style="color: #666; font-size: 14px;">${new Date(record.borrowDate).toLocaleString()}</div>
+                            </div>
+                            <div class="card-body">
+                                <p>👤 借用人：${borrowerName}</p>
+                                ${record.notes ? `<p>📝 备注：${record.notes}</p>` : ''}
+                                ${record.returnDate ? `<p>🔄 归还时间：${new Date(record.returnDate).toLocaleString()}</p>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 渲染设备列表
+        function renderDevices() {
+            const searchTerm = document.getElementById('deviceSearch').value.toLowerCase();
+            const filteredDevices = devices.filter(d =>
+                d.name.toLowerCase().includes(searchTerm) ||
+                d.code.toLowerCase().includes(searchTerm)
+            );
+
+            const container = document.getElementById('deviceList');
+
+            if (filteredDevices.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i>📦</i><p>暂无设备</p></div>';
+                return;
+            }
+
+            container.innerHTML = filteredDevices.map(device => {
+                const statusText = device.status === 'available' ? '可借用' : '已借出';
+                const statusClass = device.status === 'available' ? 'status-available' : 'status-borrowed';
+                const currentRecord = records.find(r => r.deviceId === device.id && !r.returnDate);
+                const borrowerName = currentRecord ? currentRecord.borrowerName : null;
+
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <strong>${device.name}</strong>
+                                <span class="status ${statusClass}">${statusText}</span>
+                            </div>
+                            <div class="card-actions">
+                                ${device.status === 'available' ?
+                                    `<button class="btn btn-success btn-small" onclick="openBorrowModal('${device.id}')">借用</button>` :
+                                    `<button class="btn btn-primary btn-small" onclick="returnDevice('${device.id}')">归还</button>`
+                                }
+                                <button class="btn btn-danger btn-small" onclick="deleteDevice('${device.id}')">删除</button>
+                            </div>
+                        </div>
+                        ${device.image ? `<div style="margin-bottom:10px;"><img src="${device.image}" style="max-width:200px;max-height:150px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'"></div>` : ''}
+                        <div class="card-body">
+                            <p>🔢 编号：${device.code}</p>
+                            ${device.description ? `<p>📝 描述：${device.description}</p>` : ''}
+                            ${borrowerName ? `<p>👤 当前借用人：${borrowerName}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 渲染借用记录
+        function renderRecords() {
+            const searchTerm = document.getElementById('recordSearch').value.toLowerCase();
+            const filteredRecords = records.filter(r => {
+                const device = devices.find(d => d.id === r.deviceId);
+                const deviceName = device ? device.name.toLowerCase() : '';
+                const borrowerName = (r.borrowerName || '').toLowerCase();
+                return deviceName.includes(searchTerm) || borrowerName.includes(searchTerm);
+            }).reverse();
+
+            const container = document.getElementById('recordList');
+
+            if (filteredRecords.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i>📝</i><p>暂无借用记录</p></div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>设备</th>
+                            <th>借用人</th>
+                            <th>借用时间</th>
+                            <th>归还时间</th>
+                            <th>状态</th>
+                            <th>备注</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredRecords.map(record => {
+                            const device = devices.find(d => d.id === record.deviceId);
+                            const deviceName = device ? device.name : '未知设备';
+                            const statusText = record.returnDate ? '已归还' : '借用中';
+                            const statusClass = record.returnDate ? 'status-available' : 'status-borrowed';
+
+                            return `
+                                <tr>
+                                    <td>${deviceName}</td>
+                                    <td>${record.borrowerName || '未知'}</td>
+                                    <td>${new Date(record.borrowDate).toLocaleString()}</td>
+                                    <td>${record.returnDate ? new Date(record.returnDate).toLocaleString() : '-'}</td>
+                                    <td><span class="status ${statusClass}">${statusText}</span></td>
+                                    <td>${record.notes || '-'}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // 设备弹窗操作
+        function openDeviceModal() {
+            document.getElementById('deviceName').value = '';
+            document.getElementById('deviceCode').value = '';
+            document.getElementById('deviceDescription').value = '';
+            document.getElementById('deviceImage').value = '';
+            document.getElementById('deviceModal').classList.add('active');
+        }
+
+        function closeDeviceModal() {
+            document.getElementById('deviceModal').classList.remove('active');
+        }
+
+        function saveDevice() {
+            const name = document.getElementById('deviceName').value.trim();
+            const code = document.getElementById('deviceCode').value.trim();
+            const description = document.getElementById('deviceDescription').value.trim();
+            const image = document.getElementById('deviceImage').value.trim();
+
+            if (!name || !code) {
+                alert('请填写设备名称和编号');
+                return;
+            }
+
+            devices.push({
+                id: generateId(),
+                name,
+                code,
+                description,
+                image,
+                status: 'available'
+            });
+
+            saveData();
+            renderDevices();
+            updateDashboard();
+            closeDeviceModal();
+        }
+
+        function deleteDevice(deviceId) {
+            if (confirm('确定要删除此设备吗？')) {
+                devices = devices.filter(d => d.id !== deviceId);
+                saveData();
+                renderDevices();
+                updateDashboard();
+            }
+        }
+
+        // 借用弹窗操作
+        function openBorrowModal(deviceId) {
+            const device = devices.find(d => d.id === deviceId);
+            if (!device) return;
+
+            document.getElementById('borrowDeviceId').value = deviceId;
+            document.getElementById('borrowDeviceName').value = device.name;
+            document.getElementById('borrowUserName').value = '';
+            document.getElementById('borrowNotes').value = '';
+
+            document.getElementById('borrowModal').classList.add('active');
+        }
+
+        function closeBorrowModal() {
+            document.getElementById('borrowModal').classList.remove('active');
+        }
+
+        function confirmBorrow() {
+            const deviceId = document.getElementById('borrowDeviceId').value;
+            const borrowerName = document.getElementById('borrowUserName').value.trim();
+            const notes = document.getElementById('borrowNotes').value.trim();
+
+            if (!borrowerName) {
+                alert('请输入借用人姓名');
+                return;
+            }
+
+            // 更新设备状态
+            const device = devices.find(d => d.id === deviceId);
+            if (device) {
+                device.status = 'borrowed';
+            }
+
+            // 创建借用记录
+            records.push({
+                id: generateId(),
+                deviceId,
+                borrowerName,
+                borrowDate: new Date().toISOString(),
+                returnDate: null,
+                notes
+            });
+
+            saveData();
+            renderDevices();
+            renderRecords();
+            updateDashboard();
+            closeBorrowModal();
+        }
+
+        // 归还设备
+        function returnDevice(deviceId) {
+            const activeRecord = records.find(r => r.deviceId === deviceId && !r.returnDate);
+            if (!activeRecord) {
+                alert('找不到活跃的借用记录');
+                return;
+            }
+
+            // 更新设备状态
+            const device = devices.find(d => d.id === deviceId);
+            if (device) {
+                device.status = 'available';
+            }
+
+            // 更新借用记录
+            activeRecord.returnDate = new Date().toISOString();
+
+            saveData();
+            renderDevices();
+            renderRecords();
+            updateDashboard();
+        }
+
+        // 搜索事件监听
+        document.getElementById('deviceSearch').addEventListener('input', renderDevices);
+        document.getElementById('recordSearch').addEventListener('input', renderRecords);
+
+        // 初始化默认设备（仅首次加载时导入）
+        if (!localStorage.getItem('devices_initialized')) {
+            const defaultDevices = [
+                // U盘
+                { id: 'u1', name: '金士顿 DTX 64G', code: 'U盘1', description: 'USB3.2 | 位置：蓝架子新U盘1-5', status: 'available' },
+                { id: 'u2', name: 'HP v168 64G', code: 'U盘2', description: 'USB2.0 | 位置：蓝架子新U盘1-5', status: 'available' },
+                { id: 'u3', name: '东芝 U365 64G', code: 'U盘3', description: 'USB3.0 | 位置：蓝架子新U盘1-5', status: 'available' },
+                { id: 'u4', name: 'BanQ C91 512G', code: 'U盘4', description: 'USB3.2 | 位置：蓝架子新U盘1-5', status: 'available' },
+                { id: 'u5', name: '闪迪 CZ73 256G', code: 'U盘5', description: 'USB3.0 | 位置：蓝架子新U盘1-5', status: 'available' },
+                { id: 'u6', name: 'HP X720w 64G', code: 'U盘6', description: 'USB3.1 | 位置：蓝架子新U盘6-10', status: 'available' },
+                { id: 'u8', name: '爱国者 L8202 32G', code: 'U盘8', description: 'USB2.0 | 位置：蓝架子新U盘6-10', status: 'available' },
+                { id: 'u9', name: '台电 NTI 64G', code: 'U盘9', description: 'USB3.0 | 位置：蓝架子新U盘6-10', status: 'available' },
+                { id: 'u10', name: '联想 TU100 32G', code: 'U盘10', description: 'USB3.1 | 位置：蓝架子新U盘6-10', status: 'available' },
+                { id: 'u11', name: '闪迪 CZ430酷豆 64G', code: 'U盘11', description: 'USB3.1 | 位置：蓝架子新U盘11-15', status: 'available' },
+                { id: 'u12', name: 'Samsung MUF-64DA 64G', code: 'U盘12', description: 'USB3.1 | 位置：蓝架子新U盘11-15', status: 'available' },
+                { id: 'u13', name: '朗科 U782C 64G', code: 'U盘13', description: 'USB3.0 | 位置：蓝架子新U盘11-15', status: 'available' },
+                { id: 'u14', name: 'BanQ Gen1 512G', code: 'U盘14', description: 'USB3.2 | 位置：蓝架子新U盘11-15', status: 'available' },
+                { id: 'u15', name: '大迈 PD168 256G', code: 'U盘15', description: 'USB3.1 | 位置：蓝架子新U盘11-15', status: 'available' },
+                { id: 'u16', name: '爱国者 U351 128G', code: 'U盘16', description: 'USB3.1 | 位置：蓝架子新U盘16-20', status: 'available' },
+                { id: 'u17', name: '大华 P629-32 32G', code: 'U盘17', description: 'USB3.2 | 位置：蓝架子新U盘16-20', status: 'available' },
+                { id: 'u18', name: '梵想 F379 Pro 128G', code: 'U盘18', description: 'USB3.2 | 位置：蓝架子新U盘16-20', status: 'available' },
+                { id: 'u19', name: '闪迪 DDC2 32G', code: 'U盘19', description: 'USB3.1 | 位置：蓝架子新U盘16-20', status: 'available' },
+                { id: 'u20', name: '忆捷 CU20 32G', code: 'U盘20', description: 'USB3.2 | 位置：蓝架子新U盘16-20', status: 'available' },
+                { id: 'u21', name: '爱国者 U358 32G', code: 'U盘21', description: 'USB3.2 | 位置：蓝架子新U盘21-26', status: 'available' },
+                { id: 'u22', name: '闪迪 DDC4 32G', code: 'U盘22', description: 'USB3.1 | 位置：蓝架子新U盘21-26', status: 'available' },
+                { id: 'u23', name: '金士顿 DTDUO3CG3 64G', code: 'U盘23', description: 'USB3.2 | 位置：蓝架子新U盘21-26', status: 'available' },
+                { id: 'u24', name: '小米 XMUP21YM 128G', code: 'U盘24', description: 'USB3.2 | 位置：蓝架子新U盘21-26', status: 'available' },
+                { id: 'u25', name: '联想 指思MU251 32G', code: 'U盘25', description: 'USB3.1 | 位置：蓝架子新U盘21-26', status: 'available' },
+                { id: 'u26', name: '爱国者 U393固态 128G', code: 'U盘26', description: 'USB3.2 | 位置：蓝架子新U盘21-26', status: 'available' },
+                { id: 'u27', name: '闪迪 CZ430酷豆 64G', code: 'U盘27', description: 'USB3.1 | 位置：蓝架子老U盘27-32', status: 'available' },
+                { id: 'u28', name: '梵想NTFS F379 Pro 128G', code: 'U盘28', description: 'USB3.2 | 位置：蓝架子老U盘27-32', status: 'available' },
+                { id: 'u29', name: 'BanQ C91 512G', code: 'U盘29', description: 'USB3.2 | 位置：蓝架子老U盘27-32', status: 'available' },
+                { id: 'u30', name: 'Samsung MUF-64DA 64G', code: 'U盘30', description: 'USB3.1 | 位置：蓝架子老U盘27-32', status: 'available' },
+                { id: 'u31', name: '东芝-TOSHIBA', code: 'U盘31', description: '位置：蓝架子老U盘27-32', status: 'available' },
+                { id: 'u32', name: '大华 P629-32 32G', code: 'U盘32', description: 'USB3.2 | 位置：蓝架子老U盘27-32', status: 'available' },
+                { id: 'u33', name: '闪迪 CZ73 256G', code: 'U盘33', description: 'USB3.0 | 位置：蓝架子老U盘33-37', status: 'available' },
+                { id: 'u34', name: '闪迪 CZ73 256G', code: 'U盘34', description: 'USB3.0 | 位置：蓝架子老U盘33-37', status: 'available' },
+                { id: 'u35', name: '闪迪 CZ73 256G', code: 'U盘35', description: 'USB3.0 | 位置：蓝架子老U盘33-37', status: 'available' },
+                { id: 'u36', name: '闪迪 CZ73 256G', code: 'U盘36', description: 'USB3.0 | 位置：蓝架子老U盘33-37', status: 'available' },
+                { id: 'u37', name: '闪迪 CZ73 256G', code: 'U盘37', description: 'USB3.0 | 位置：蓝架子老U盘33-37', status: 'available' },
+                { id: 'u38', name: '闪迪 CZ73 256G', code: 'U盘38', description: 'USB3.0 | 位置：蓝架子老U盘38-42', status: 'available' },
+                { id: 'u39', name: '闪迪 Cruzer 32G', code: 'U盘39', description: 'USB3.0 | 位置：蓝架子老U盘38-43', status: 'available' },
+                { id: 'u40', name: '闪迪 Cruzer 32G', code: 'U盘40', description: 'USB3.0 | 位置：蓝架子老U盘38-43', status: 'available' },
+                { id: 'u41', name: '爱国者 U393固态 128G', code: 'U盘41', description: 'USB3.2 | 位置：蓝架子老U盘38-43', status: 'available' },
+                { id: 'u42', name: '闪迪 红U盘', code: 'U盘42', description: '位置：蓝架子老U盘38-43', status: 'available' },
+                { id: 'u43', name: 'CVTE U盘', code: 'U盘43', description: '位置：蓝架子老U盘38-43', status: 'available' },
+                // 硬盘
+                { id: 'hd1', name: '希捷SEAGATE 硬盘', code: '硬盘1', description: '位置：白柜子第1排第4列', status: 'available' },
+                { id: 'hd2', name: 'WD硬盘（已分区）', code: '硬盘2', description: '位置：白柜子第1排第4列', status: 'available' },
+                { id: 'hd3', name: '联想硬盘（多媒体）', code: '硬盘3', description: '位置：白柜子第1排第4列', status: 'available' },
+                // 蓝牙音箱
+                { id: 'bt1', name: '罗技 UE WONDERBOOM', code: '音箱1', description: '蓝牙4.0 | 位置：白柜子第1排第4列', status: 'available' },
+                { id: 'bt2', name: 'JBL JRPOP', code: '音箱2', description: '蓝牙4.2 | 位置：白柜子第1排第4列', status: 'available' },
+                { id: 'bt3', name: '索尼 SRS-XB13', code: '音箱3', description: '蓝牙4.2 | 位置：白柜子第1排第4列', status: 'available' },
+                { id: 'bt4', name: 'HP S03', code: '音箱4', description: '蓝牙5.0 | 位置：白柜子第1排第4列', status: 'available' },
+                { id: 'bt5', name: '小米 AI音箱第二代', code: '音箱5', description: '蓝牙5.1 | 位置：白柜子第1排第4列', status: 'available' },
+                { id: 'bt6', name: '索爱', code: '音箱6', description: '蓝牙5.2 | 位置：白柜子第1排第4列', status: 'available' },
+                { id: 'bt7', name: '漫步者 M100 PLUS', code: '音箱7', description: '蓝牙5.3 | 位置：白柜子第1排第4列', status: 'available' },
+                { id: 'bt8', name: '华为 AM08', code: '音箱8', description: '位置：白柜子第1排第4列', status: 'available' },
+                { id: 'bt9', name: '漫步者 M16pro（长条）', code: '音箱9', description: '位置：白柜子第1排第4列', status: 'available' },
+                // 电脑
+                { id: 'pc1', name: 'Macbook Pro 14 (M2Pro)', code: '电脑1', description: '位置：白柜子第1排第2列 | 充电器：苹果1', status: 'available' },
+                { id: 'pc2', name: '华硕ASUS 无畏15', code: '电脑2', description: 'Windows 11 13代 | 位置：白柜子第1排第2列 | 充电器：华硕2', status: 'available' },
+                { id: 'pc3', name: '小米笔记本PRO 16', code: '电脑3', description: 'Windows 10 12代 | 位置：白柜子第1排第2列 | 充电器：小米3', status: 'available' },
+                { id: 'pc4', name: '戴尔灵越14Pro5420', code: '电脑4', description: 'Windows 11 12代 | 位置：成岗座位旁边 | 充电器：戴尔4', status: 'available' },
+                { id: 'pc5', name: '惠普战66六代 锐龙版', code: '电脑5', description: 'Windows 11 带Office 锐龙6代 | 位置：白柜子第1排第2列 | 充电器：惠普5', status: 'available' },
+                { id: 'pc6', name: 'Huawei Matebook X Pro 2023', code: '电脑6', description: 'Windows 11 Evo 13代 | 位置：白柜子第1排第2列 | 充电器：华为6', status: 'available' },
+                { id: 'pc7', name: '联想小新Pro14', code: '电脑7', description: 'Windows 11 12代 | 位置：白柜子第1排第2列 | 充电器：联想替代7', status: 'available' },
+                { id: 'pc8', name: 'Apple iPad Air 第5代', code: '电脑8', description: 'iPadOS | 位置：白柜子第1排第2列 | 充电器：苹果8', status: 'available' },
+                { id: 'pc9', name: '宏基25', code: '电脑9', description: 'Windows 11 带office 12代 | 位置：白柜子第1排第2列 | 充电器：宏基9', status: 'available' },
+                { id: 'pc10', name: 'HP Chromebook 14', code: '电脑10', description: 'Chrome OS | 位置：白柜子第1排第2列 | 充电器：惠普谷歌10', status: 'available' },
+                { id: 'pc11', name: 'Apple Mac Mini', code: '电脑11', description: 'macOS 13.0+ | 位置：白柜子第1排第2列 | 充电器：mac11', status: 'available' },
+                { id: 'pc12', name: 'INTEL NUC11TNKi5', code: '电脑12', description: 'Windows 10 11代 | 位置：白柜子第1排第2列 | 充电器：intel12', status: 'available' },
+                { id: 'pc13', name: 'MacBook Air 2020', code: '电脑13', description: 'macOS Monterey 12.6 | 位置：白柜子第1排第2列 | 充电器：mac air13', status: 'available' },
+                { id: 'pc15', name: '台式机15', code: '电脑15', description: 'Windows 11 | 位置：白柜子旁边 | 无充电器', status: 'available' },
+                // 特殊线材
+                { id: 'cable1', name: 'an15(gts-i)线材', code: '线材1', description: '数量：1 | 位置：蓝架子', status: 'available' },
+                { id: 'cable2', name: '苹果电脑充电线', code: '线材2', description: '数量：1', status: 'available' },
+                { id: 'cable3', name: 'type-c转双type-c头', code: '线材3', description: '数量：1', status: 'available' },
+                { id: 'cable4', name: '1转3线', code: '线材4', description: '数量：1', status: 'available' },
+                { id: 'cable5', name: 'type-c充电线', code: '线材5', description: '数量：1', status: 'available' },
+                { id: 'cable6', name: '音箱充电线', code: '线材6', description: '数量：1', status: 'available' },
+                { id: 'cable7', name: 'type-c转网线拓展坞', code: '线材7', description: '数量：3', status: 'available' },
+                { id: 'cable8', name: 'USBhub', code: '线材8', description: '数量：2', status: 'available' },
+                { id: 'cable9', name: 'M30线材', code: '线材9', description: '数量：2', status: 'available' },
+                { id: 'cable10', name: 'M30线材1', code: '线材10', description: '数量：2', status: 'available' },
+                { id: 'cable11', name: '摄像头线', code: '线材11', description: '数量：1', status: 'available' },
+                { id: 'cable12', name: '提笔检测', code: '线材12', description: '数量：1', status: 'available' },
+                { id: 'cable13', name: '长音频线', code: '线材13', description: '数量：1', status: 'available' },
+                { id: 'cable14', name: 'type-c转音频线+耳机', code: '线材14', description: '数量：4（cts verifier）', status: 'available' },
+                { id: 'cable15', name: '耳机线(音频)', code: '线材15', description: '数量：2', status: 'available' },
+                { id: 'cable16', name: 'JBL耳机', code: '线材16', description: '数量：1', status: 'available' },
+                { id: 'cable17', name: 'USB耳机', code: '线材17', description: '数量：1', status: 'available' },
+                { id: 'cable18', name: 'type-c转usb hub', code: '线材18', description: '数量：4', status: 'available' },
+                { id: 'cable19', name: 'USB-C转USB-A口', code: '线材19', description: '数量：3', status: 'available' },
+                { id: 'cable20', name: 'USB-C转安卓接口', code: '线材20', description: '数量：5', status: 'available' },
+                { id: 'cable21', name: 'USB转type-c线', code: '线材21', description: '数量：2（cts verifier）', status: 'available' },
+                { id: 'cable22', name: 'type-c接口转usb', code: '线材22', description: '数量：1', status: 'available' },
+                { id: 'cable23', name: 'HDMI线', code: '线材23', description: '数量：10', status: 'available' },
+                { id: 'cable24', name: 'type-c线', code: '线材24', description: '数量：5', status: 'available' },
+                { id: 'cable25', name: 'VGA线', code: '线材25', description: '数量：3', status: 'available' },
+                { id: 'cable26', name: 'DP线', code: '线材26', description: '数量：3', status: 'available' },
+                { id: 'sd1', name: 'SD卡（勤冠+金四象）', code: 'SD卡1', description: '数量：2 | 位置：蓝架子', status: 'available' },
+                { id: 'sd2', name: 'SD卡+读卡器', code: 'SD卡2', description: '数量：SD卡2+读卡器1', status: 'available' },
+                { id: 'nfc1', name: 'NFC PN532', code: 'NFC1', description: '数量：1', status: 'available' },
+                { id: 'nfc2', name: 'NFC mada checklist', code: 'NFC2', description: '数量：1', status: 'available' },
+                { id: 'nfc3', name: 'NFC小卡片+门牌卡', code: 'NFC3', description: '数量：小卡片4+门牌卡1', status: 'available' },
+                // 传屏器
+                { id: 'cs1', name: 'MAXHUB WT02A', code: '传屏器1', description: '无线传屏 | 位置：白柜子第1排第3列 | 已淘汰', status: 'available' },
+                { id: 'cs2', name: 'MAXHUB SWT01', code: '传屏器2', description: '无线传屏 | 位置：白柜子第1排第3列 | 已淘汰', status: 'available' },
+                { id: 'cs3', name: 'MAXHUB 传屏器3', code: '传屏器3', description: '无线传屏 | 位置：白柜子第1排第3列 | 已淘汰', status: 'available' },
+                { id: 'cs4', name: 'MAXHUB WT01', code: '传屏器4', description: '无线传屏 | 位置：白柜子第1排第3列 | 已淘汰', status: 'available' },
+                { id: 'cs5', name: 'MAXHUB 传屏器5', code: '传屏器5', description: '无线传屏 | 位置：白柜子第1排第3列 | 已淘汰', status: 'available' },
+                { id: 'cs6', name: 'MAXHUB WT16A', code: '传屏器6', description: '无线传屏 | 位置：白柜子第1排第3列 | 已淘汰', status: 'available' },
+                { id: 'cs7', name: 'MAXHUB 传屏器7', code: '传屏器7', description: '无线传屏 | 位置：白柜子第1排第3列 | 已淘汰', status: 'available' },
+                { id: 'cs8', name: 'MAXHUB 传屏器8', code: '传屏器8', description: '无线传屏 | 位置：白柜子第1排第3列 | 已淘汰', status: 'available' },
+                { id: 'cs9', name: 'MAXHUB WT02A', code: '传屏器9', description: '无线传屏 | 位置：白柜子第1排第3列 | 已淘汰', status: 'available' },
+                { id: 'cs10', name: 'MAXHUB WT13A', code: '传屏器10', description: '无线传屏 | 位置：白柜子第1排第3列', status: 'available' },
+                { id: 'cs11', name: 'MAXHUB WT13A', code: '传屏器11', description: '无线传屏 | 位置：白柜子第1排第3列', status: 'available' },
+                { id: 'cs12', name: 'MAXHUB WT17', code: '传屏器12', description: '无线传屏 | 位置：白柜子第1排第3列', status: 'available' },
+                { id: 'cs13', name: 'MAXHUB 传屏器13', code: '传屏器13', description: '无线传屏 | 位置：白柜子第1排第3列', status: 'available' },
+                { id: 'cs14', name: 'EShare EP02T-H', code: '传屏器14', description: '无线传屏 | 位置：白柜子第1排第3列', status: 'available' },
+                { id: 'cs15', name: '飞图 传屏器', code: '传屏器15', description: '无线传屏 | 位置：白柜子第1排第3列', status: 'available' },
+                { id: 'cs16', name: 'EShare ES06T-C', code: '传屏器16', description: '无线传屏 | 位置：白柜子第1排第3列', status: 'available' },
+                { id: 'cs17', name: '快立享1号', code: '传屏器17', description: '无线传屏 | 位置：白柜子第1排第3列', status: 'available' },
+                { id: 'cs18', name: '快立享 QS36-2.4（低配）', code: '传屏器18', description: '无线传屏 | 位置：白柜子第1排第3列', status: 'available' },
+                { id: 'cs19', name: '快立享 QS109C+（高配）', code: '传屏器19', description: '无线传屏 | 位置：白柜子第1排第3列', status: 'available' },
+                // OPS
+                { id: 'ops1', name: 'SEC-MK61K', code: 'OPS1', description: '位置：白柜子第1排第1列', status: 'available' },
+                { id: 'ops2', name: 'TOP-A360', code: 'OPS2', description: '位置：白柜子第1排第1列', status: 'available' },
+                { id: 'ops3', name: 'OPS62A', code: 'OPS3', description: '位置：白柜子第1排第1列', status: 'available' },
+                { id: 'ops4', name: 'OPS72A', code: 'OPS4', description: '位置：白柜子第1排第1列', status: 'available' },
+                { id: 'ops5', name: 'OPSPC0901', code: 'OPS5', description: '位置：白柜子第1排第1列', status: 'available' },
+                { id: 'ops6', name: 'SA10-1', code: 'OPS6', description: '位置：白柜子第1排第1列', status: 'available' },
+                { id: 'ops7', name: 'SA10-4', code: 'OPS7', description: '位置：白柜子第1排第1列', status: 'available' },
+                { id: 'ops8', name: 'HKOPS01', code: 'OPS8', description: '位置：白柜子第1排第1列', status: 'available' },
+                { id: 'ops9', name: 'TV盒子', code: 'OPS9', description: '位置：白柜子第1排第1列', status: 'available' },
+                { id: 'ops10', name: 'TV盒子', code: 'OPS10', description: '位置：白柜子第1排第1列', status: 'available' },
+                { id: 'ops11', name: 'TV盒子', code: 'OPS11', description: '位置：白柜子第1排第1列', status: 'available' },
+                { id: 'ops12', name: 'SEC-M1250 联想清大整机', code: 'OPS12', description: '位置：第4列第1架子第2台', status: 'available' },
+                { id: 'ops13', name: 'OPS61CH 大华整机', code: 'OPS13', description: '位置：3列1架2台', status: 'available' },
+                { id: 'ops14', name: 'OPS72A G720整机', code: 'OPS14', description: '位置：2列4架2台', status: 'available' },
+                { id: 'ops15', name: 'OPS42A 金四象4号整机', code: 'OPS15', description: '位置：2列4架1台', status: 'available' },
+                { id: 'ops16', name: 'OPS41C G720整机', code: 'OPS16', description: '位置：1列2架2台', status: 'available' },
+                { id: 'ops17', name: 'I7-1255U 托普莱斯整机', code: 'OPS17', description: '位置：1列4架1台', status: 'available' },
+                { id: 'ops18', name: 'OPS72A G720整机', code: 'OPS18', description: '位置：1列4架2台', status: 'available' },
+                // 路由器
+                { id: 'rt1', name: '华硕AX86U', code: '路由器1', description: 'WiFi 6 | 位置：EDLA-柔灵桌子下箱子', status: 'available' },
+                { id: 'rt2', name: 'TP-LINK---TL-WDR7660', code: '路由器2', description: 'WiFi 5 | 位置：EDLA-小房间', status: 'available' },
+                { id: 'rt3', name: '腾达/AC23', code: '路由器3', description: 'WiFi 5 | 位置：陈政旁边', status: 'available' },
+                { id: 'rt4', name: 'H3C/Magic R300', code: '路由器4', description: 'WiFi 5 | 位置：EDLA-小房间', status: 'available' },
+                { id: 'rt5', name: '华为/AX3', code: '路由器5', description: 'WiFi 6 | 位置：梓聪桌子', status: 'available' },
+                { id: 'rt6', name: '红米/AX3000', code: '路由器6', description: 'WiFi 6 | 位置：EDLA-柔灵桌子下箱子', status: 'available' },
+                { id: 'rt7', name: 'TP-LINK---XDR6060', code: '路由器7', description: 'WiFi 6 | 位置：EDLA', status: 'available' },
+                { id: 'rt8', name: '华硕/AX3000', code: '路由器8', description: 'WiFi 6 | 位置：EDLA-柔灵桌子下箱子', status: 'available' },
+                { id: 'rt9', name: '360安全路由器T7U', code: '路由器9', description: 'WiFi 6 | 位置：柔灵桌子下箱子', status: 'available' }
+            ];
+            devices = defaultDevices;
+            saveData();
+            localStorage.setItem('devices_initialized', 'true');
+        }
+
+        // 初始化
+        updateDashboard();
+        renderDevices();
+        renderRecords();
+    </script>
+</body>
+</html>
